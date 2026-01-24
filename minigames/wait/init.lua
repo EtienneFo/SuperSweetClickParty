@@ -4,7 +4,7 @@
 local Minigame = {}
 
 function Minigame:enter(difficulty)
-    self.background = love.graphics.newImage("minigames/wait/assets/background.jpg")
+    self.cactus = love.graphics.newImage("minigames/wait/assets/cactus.png")
     self.main = love.graphics.newImage("minigames/wait/assets/main.png")
     self.main_blesse = love.graphics.newImage("minigames/wait/assets/main_blesse.png")
     self.aie = love.audio.newSource("minigames/wait/assets/aie.ogg", "static")
@@ -14,9 +14,13 @@ function Minigame:enter(difficulty)
     self.state = "waiting"
     self.timer = 0
     self.winTime = 5
+    self.cactusW, self.cactusH = self.cactus:getWidth(), self.cactus:getHeight()
     self.handW, self.handH = self.main:getWidth(), self.main:getHeight()
-    self.handX = (love.graphics.getWidth() - self.handW) / 2 + 100
-    self.handY = love.graphics.getHeight() - self.handH - 285
+    local winW, winH = love.graphics.getWidth(), love.graphics.getHeight()
+    -- scaling pour letterbox/pillarbox
+    self.scale = math.min(winW / self.cactusW, winH / self.cactusH, 1)
+    self.centerX = winW / 2
+    self.centerY = winH / 2
     self.won = false
     self.lost = false
     self.lostTimer = 0 -- reset du lostTimer
@@ -61,11 +65,20 @@ function Minigame:leave()
 end
 
 function Minigame:draw()
-    love.graphics.draw(self.background, 0, 0, 0, love.graphics.getWidth()/self.background:getWidth(), love.graphics.getHeight()/self.background:getHeight())
+    -- Fond couleur unie
+    local winW, winH = love.graphics.getWidth(), love.graphics.getHeight()
+    -- scaling pour letterbox/pillarbox
+    self.scale = math.min(winW / self.cactusW, winH / self.cactusH, 1)
+    self.centerX = winW / 2
+    self.centerY = winH / 2
+    love.graphics.clear(0.9, 0.85, 0.7) -- beige clair
+    -- Cactus centré et mis à l'échelle
+    love.graphics.draw(self.cactus, self.centerX, self.centerY, 0, self.scale, self.scale, self.cactusW/2, self.cactusH/2)
+    -- Main centrée (au-dessus du cactus)
     if self.state == "lost" then
-        love.graphics.draw(self.main_blesse, self.handX + self.handW/2, self.handY + self.handH/2, math.rad(-30), 1, 1, self.handW/2, self.handH/2)
+        love.graphics.draw(self.main_blesse, self.centerX, self.centerY, math.rad(-30), self.scale, self.scale, self.handW/2, self.handH/2)
     else
-        love.graphics.draw(self.main, self.handX, self.handY)
+        love.graphics.draw(self.main, self.centerX, self.centerY, 0, self.scale, self.scale, self.handW/2, self.handH/2)
     end
 end
 
